@@ -4,7 +4,10 @@ const Product = require('../models/Product');
 const asyncHandler = require('../middleware/asyncHandler');
 const AppError = require('../utils/AppError');
 
-const getCurrentUserId = (req) => req.body.userId || req.headers['x-user-id'] || 'guest-user';
+// ✅ Fixed: Check headers first, use optional chaining for body
+const getCurrentUserId = (req) => {
+  return req.headers['x-user-id'] || req.body?.userId || 'guest-user';
+};
 
 // @desc    Create order from cart (checkout)
 // @route   POST /api/orders
@@ -52,7 +55,7 @@ exports.createOrder = asyncHandler(async (req, res, next) => {
   const order = await Order.create({
     user: userId,
     items: orderItems,
-    totalAmount: serverCalculatedTotal, // الإجمالي محسوب من السيرفر
+    totalAmount: serverCalculatedTotal,
     shippingAddress: shippingAddress || {}
   });
 

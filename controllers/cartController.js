@@ -3,13 +3,17 @@ const Product = require('../models/Product');
 const asyncHandler = require('../middleware/asyncHandler');
 const AppError = require('../utils/AppError');
 
-// سنستخدم userId ثابت للتطوير (في مشروع حقيقي يأتي من JWT)
-const getCurrentUserId = (req) => req.body.userId || req.headers['x-user-id'] || 'guest-user';
+// الحصول على معرف المستخدم
+const getCurrentUserId = (req) => {
+  const userId = req.headers['x-user-id'] || req.body?.userId || 'guest-user';
+  return userId;
+};
 
 // @desc    Get current user's cart
 // @route   GET /api/cart
 exports.getCart = asyncHandler(async (req, res, next) => {
   const userId = getCurrentUserId(req);
+  
   let cart = await Cart.findOne({ user: userId }).populate('items.product');
 
   if (!cart) {

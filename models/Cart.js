@@ -20,7 +20,7 @@ const cartItemSchema = new mongoose.Schema({
 
 const cartSchema = new mongoose.Schema({
   user: {
-    type: String, // في مشروع حقيقي، سيكون ObjectId ref لـ User
+    type: String,
     required: true,
     unique: true
   },
@@ -33,10 +33,9 @@ const cartSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// حساب الإجمالي قبل الحفظ
-cartSchema.pre('save', function(next) {
+// ✅ Mongoose 8 compatible - no next() callback
+cartSchema.pre('save', function() {
   this.totalAmount = this.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  next();
 });
 
 module.exports = mongoose.model('Cart', cartSchema);
